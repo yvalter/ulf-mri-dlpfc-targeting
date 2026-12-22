@@ -4,7 +4,7 @@ For every subject, on the 3T charm head mesh (ground-truth anatomy):
   * coil = MagStim D70 (Drakaki et al. 2022 model shipped with SimNIBS), dI/dt = 1e6 A/s (SimNIBS default),
     default SimNIBS conductivities, coil-scalp distance 4 mm (SimNIBS default)
   * for each of the 15 targets, two coil placements:
-      3T : coil centered on the scalp node nearest the 3T-derived target, handle toward the 3T-derived 45-deg reference
+      3T : coil centered on the scalp node nearest the 3T-derived target, handle pointing toward the 3T-derived 45-deg posterior-lateral reference (see ydir)
       LF : the same, using the low-field (SynthSR) target and reference moved into 3T space
   * outcome: volume-weighted mean |E| over gray-matter tetrahedra whose centroid lies within 5 mm of the TRUE target
     (3T target snapped to the nearest gray-matter element), for both placements.
@@ -40,6 +40,14 @@ if new: w.writerow(hdr)
 
 def col(r, p): return np.array([float(r[p + '_x']), float(r[p + '_y']), float(r[p + '_z'])])
 
+
+def ydir(c, h):
+    """pos_ydir for calc_matsimnibs so that the coil HANDLE points from the coil center c toward the handle reference h.
+    In SimNIBS the coil y-axis points away from the handle (the MagStim D70 casing of Drakaki et al. 2022 has its handle
+    on the -y side), so h is mirrored through c."""
+    return 2 * c - h
+
+
 subjects = sorted({r['subject'] for r in targets})
 for s in subjects:
     if s in done or (ONLY and s not in ONLY):
@@ -61,8 +69,8 @@ for s in subjects:
         roi = gm[np.linalg.norm(bar[gm] - snap, axis=1) <= RADIUS]
         spans.append((len(pts), len(pts) + len(roi))); pts.extend(bar[roi]);
         info.append((snap, float(np.linalg.norm(snap - t3)), roi))
-        m3 = msh.calc_matsimnibs(t3, col(r, 'handle3t'), DIST, msh_surf=surf)
-        ml = msh.calc_matsimnibs(col(r, 'lf'), col(r, 'handlelf'), DIST, msh_surf=surf)
+        m3 = msh.calc_matsimnibs(t3, ydir(t3, col(r, 'handle3t')), DIST, msh_surf=surf)
+        ml = msh.calc_matsimnibs(col(r, 'lf'), ydir(col(r, 'lf'), col(r, 'handlelf')), DIST, msh_surf=surf)
         mats += [m3, ml]
     pts = np.array(pts)
     cloud = FemTargetPointCloud(msh, center=pts, nearest_neighbor=True)
