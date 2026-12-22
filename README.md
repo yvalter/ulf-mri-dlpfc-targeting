@@ -63,7 +63,7 @@ parcel/     scripts/ (recon-all, E-field for T16), scripts/surface/ (MSMSulc and
 
 ## Corrections
 
-- 2026-12-22: In SimNIBS the coil's y-axis points away from the coil handle. Earlier versions of `run_efield.py`, `run_efield_parcel.py` and `validate_efield.py` passed the handle reference point directly as the coil's y-direction, so the simulated handle pointed 45° anterior-medial instead of posterior-lateral. The scripts now mirror the reference point through the target (`ydir` in the two simulation scripts), and all simulations were rerun.
+- 2026-12-22: In SimNIBS the coil's y-axis points away from the coil handle. Earlier versions of `run_efield.py`, `run_efield_parcel.py` and `validate_efield.py` passed the handle reference point directly as the coil's y-direction, so the simulated handle pointed 45° anterior-medial instead of posterior-lateral. The scripts now set the coil's y-axis explicitly to the reverse of the target-to-reference direction, projected onto the scalp tangent plane (`coil_mat` in the two simulation scripts), so the handle points along the projected target-to-reference direction as described in the Methods. All simulations were rerun.
 
 ## License
 
