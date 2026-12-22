@@ -14,8 +14,11 @@ r = [x for x in csv.DictReader(open(os.path.join(T, 'results', 'targets_and_erro
 t3 = np.array([float(r['t3_' + a]) for a in 'xyz']); q3 = np.array([float(r['handle3t_' + a]) for a in 'xyz'])
 m2m = os.path.join(ROOT, 'charm', f'm2m_{S}')
 msh = mesh_io.read_msh(os.path.join(m2m, f'{S}.msh'))
-# the coil y-axis points away from the handle in SimNIBS, so mirror the handle reference through the target
-mat = msh.calc_matsimnibs(t3, 2 * t3 - q3, 4.0)
+# handle along the projection of (q3 - t3) onto the scalp tangent plane, as in run_efield.coil_mat;
+# the SimNIBS coil y-axis points away from the handle, so y = -(q3 - t3), projected
+mat = msh.calc_matsimnibs(t3, q3, 4.0)
+z = mat[:3, 2]; v = q3 - t3; v = v - v.dot(z) * z; y = -v / np.linalg.norm(v)
+mat[:3, 1] = y; mat[:3, 0] = np.cross(y, z)
 
 def roi_of(mesh):
     tet = mesh.crop_mesh(elm_type=4); bar = tet.elements_baricenters().value; vol = tet.elements_volumes_and_areas().value
