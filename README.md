@@ -61,6 +61,10 @@ parcel/     scripts/ (recon-all, E-field for T16), scripts/surface/ (MSMSulc and
 8. **E-field simulations** (SimNIBS): `simnibs_python targeting/scripts/run_efield.py` (T1–T15) and `simnibs_python parcel/scripts/run_efield_parcel.py` (T16). `validate_efield.py` compares OnlineFEM with a standard SimNIBS simulation for one coil position.
 9. **Statistics:** `python3 targeting/scripts/analyze_results.py targeting/results/` (T1–T15) and `python3 parcel/scripts/surface/analyze_parcel.py parcel/results targeting/results` (T16).
 
+## Corrections
+
+- 2026-12-22: In SimNIBS the coil's y-axis points away from the coil handle. Earlier versions of `run_efield.py`, `run_efield_parcel.py` and `validate_efield.py` passed the handle reference point directly as the coil's y-direction, so the simulated handle pointed 45° anterior-medial instead of posterior-lateral. The scripts now mirror the reference point through the target (`ydir` in the two simulation scripts), and all simulations were rerun.
+
 ## License
 
 Free to use, modify and share for noncommercial purposes (research, teaching, personal use) under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Commercial use requires permission from the authors.
